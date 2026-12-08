@@ -48,7 +48,7 @@ jobs:
       - name: Package .app (lipo, ad-hoc signing)
         run: scripts/package-macos.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: serial-hub-macos-universal
           path: dist/*.zip
