@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = ["crates/hub-core", "crates/serial-hub"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+hub-core = { path = "crates/hub-core" }
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jiff = "1"
+regex = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+bytes = "1"
+# Only the sync primitives (broadcast); no runtime, no networking
+tokio = { version = "1", default-features = false, features = ["sync"] }
+serialport = { version = "4.10", default-features = false, features = ["usbportinfo-interface", "usbportinfo-location"] }
+directories = "6"
+clap = { version = "4", features = ["derive"] }
+tempfile = "3"
+libc = "0.2"
+
+# Local `cargo build --release` keeps the defaults so rebuilds are fast (no LTO).
+# Release packages use `cargo build --profile dist` (the three CI workflows and scripts/package-*).
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 4

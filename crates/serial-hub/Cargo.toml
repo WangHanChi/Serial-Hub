@@ -1,0 +1,52 @@
+[package]
+name = "serial-hub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Cross-platform serial terminal for embedded boards"
+
+[dependencies]
+hub-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+# glow (OpenGL) is smaller than wgpu and works better on old GPUs and in virtual machines
+eframe = { version = "0.37", default-features = false, features = [
+  "glow",
+  "accesskit",
+  "clipboard",
+  "default_fonts",
+  "system_fonts",
+  "links",
+  "wayland",
+  "x11",
+] }
+egui = "0.37"
+alacritty_terminal = "0.26"
+arboard = { version = "3", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
+crossbeam-channel.workspace = true
+jiff.workspace = true
+tokio.workspace = true
+# File picker: xdg-portal (D-Bus) on Linux, no GTK needed
+rfd = "0.18"
+# Lists the system's monospace fonts (terminal font in Settings)
+fontdb = "0.24"
+# SIGTERM, Ctrl+C (headless and GUI both shut down cleanly and flush logs)
+ctrlc = { version = "3.5", features = ["termination"] }
+
+# Tray (spec §8). Linux has no tray (D3), so it is not built there and needs no GTK/libappindicator.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tray-icon = { version = "0.28", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+# AttachConsole: makes --headless and --list-ports output visible when the GUI-subsystem exe is
+# started from a command line
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+
+[dev-dependencies]
+hub-core = { workspace = true, features = ["testkit"] }
+tempfile.workspace = true

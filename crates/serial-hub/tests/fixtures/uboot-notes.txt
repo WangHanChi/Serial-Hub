@@ -1,0 +1,5 @@
+Serial Hub 終端重播測試用的檔案。
+U-Boot 2025.01 (Nov 28 2026 - 18:22:10 +0800)
+=> printenv dfu_alt_info
+dfu_alt_info=loader raw 0 0x10000 mmcpart 1;fdt part 2 1;rootfs part 2 7
+中文與 ASCII 混排：全形字占兩格。

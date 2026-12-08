@@ -1,0 +1,18 @@
+# Example udev rules for Serial Hub (spec §12)
+#
+# Install:
+#   sudo cp 99-serial-hub.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# Serial port permission: the simplest way is to join the dialout group (takes effect after
+# logging in again):
+#   sudo usermod -aG dialout "$USER"
+# Without the group, this line gives the user logged in to the desktop access to USB serial ports.
+SUBSYSTEM=="tty", ENV{ID_BUS}=="usb", TAG+="uaccess"
+
+# ModemManager probes newly plugged CDC-ACM devices (/dev/ttyACM*) as modems and sends AT
+# commands, which can disturb a board or hold the port for a while (Serial Hub then reports
+# "in use by another program"). Make it ignore your USB-UART (adjust the IDs):
+ATTRS{idVendor}=="3171", ATTRS{idProduct}=="0060", ENV{ID_MM_DEVICE_IGNORE}="1"
+# Or ignore all USB serial ports (if this computer has no USB modem):
+# SUBSYSTEM=="tty", ENV{ID_BUS}=="usb", ENV{ID_MM_DEVICE_IGNORE}="1"

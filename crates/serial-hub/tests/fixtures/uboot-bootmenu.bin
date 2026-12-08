@@ -1,0 +1,3 @@
+[?25l[2J[1;1H  *** U-Boot Boot Menu ***
+
+[3;1H     Boot Linux (mmc 2)[4;1H[7m     Enter DFU mode (dfu 0 mmc 2)[0m[5;1H     U-Boot console[7;1H  Press UP/DOWN to move, ENTER to select, ESC to quit

@@ -1,0 +1,15 @@
+
+
+U-Boot 2025.01 (Nov 28 2026 - 18:22:10 +0800)
+
+Model: Example Board EVB01
+DRAM:  1 GiB
+MMC:   mmc@f0510000: 0, mmc@f0520000: 2
+Loading Environment from MMC... OK
+In:    serial@f0290000
+Out:   serial@f0290000
+Err:   serial@f0290000
+Hit any key to stop autoboot:  3  2  1  0 
+=> printenv dfu_alt_info
+dfu_alt_info=loader raw 0 0x10000 mmcpart 1;fdt part 2 1;rootfs part 2 7
+=> 

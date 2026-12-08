@@ -1,0 +1,84 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  build:
+    name: Windows x64 (MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Release build (dist profile with LTO)
+        run: cargo build --profile dist --locked --target x86_64-pc-windows-msvc
+
+      # .cargo/config.toml links the CRT statically; make sure it still does, or machines without the
+      # VC++ runtime could not start the program
+      - name: Check there is no VC++ runtime dependency
+        shell: pwsh
+        run: |
+          $exe = "target/x86_64-pc-windows-msvc/dist/serial-hub.exe"
+          $text = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($exe))
+          if ($text -match '(?i)(vcruntime|msvcp)\d+\.dll') {
+            throw "serial-hub.exe depends on $($Matches[0]); it would not start without the VC++ redistributable"
+          }
+
+      - name: Package
+        shell: pwsh
+        run: ./scripts/package-windows.ps1 -Target x86_64-pc-windows-msvc
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: serial-hub-windows-x64
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish to GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: serial-hub-windows-x64
+          path: dist
+      # Notes come from CHANGELOG.md; before 1.0 it is a pre-release; the three platforms can upload
+      # at the same time
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: scripts/release.sh "$TAG" dist/*
