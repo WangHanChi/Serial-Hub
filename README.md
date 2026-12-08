@@ -66,6 +66,31 @@ The configuration file is `%APPDATA%\serial-hub\config.json` on Windows,
 `~/Library/Application Support/serial-hub/config.json` on macOS. Logs go to
 `Documents/serial-hub-logs` unless changed in Settings → Log.
 
+### Starting it from Win+R (Windows)
+
+Serial Hub needs no installer. Keep `serial-hub.exe` in a fixed folder and add that folder to your
+user `Path`; then Win+R, Command Prompt and PowerShell all find it. No admin rights are needed.
+
+1. Create `%LOCALAPPDATA%\Programs\serial-hub` (type it in the File Explorer address bar) and put
+   `serial-hub.exe` there.
+2. Press Win+R and run `rundll32 sysdm.cpl,EditEnvironmentVariables`. Under "User variables"
+   select `Path` → Edit → New, enter `%LOCALAPPDATA%\Programs\serial-hub`, and click OK in each
+   window.
+3. Press Win+R, type `serial-hub` and press Enter. If it is not found, sign out and in again.
+
+There is one instance per configuration, so `serial-hub` in Win+R also brings back a window hidden
+in the tray, and `serial-hub --open board-A` opens that board. To update, replace the exe in the
+same folder; the configuration in `%APPDATA%\serial-hub` is kept.
+
+To make only Win+R find it, without changing `Path`, register it under App Paths instead
+(PowerShell, for your account only):
+
+```powershell
+New-Item "HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\serial-hub.exe" -Value "$env:LOCALAPPDATA\Programs\serial-hub\serial-hub.exe" -Force
+```
+
+This only tells Win+R where the program is; it does not start it at login.
+
 ### Logs
 
 ```
