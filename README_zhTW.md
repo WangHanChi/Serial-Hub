@@ -57,6 +57,32 @@ log 預設存在「文件」資料夾下的 `serial-hub-logs`，可在「Setting
 
 介面是英文的。終端內容可以有中文，也可以用輸入法輸入。
 
+### 用 Win+R 啟動（Windows）
+
+Serial Hub 不需要安裝。把 `serial-hub.exe` 放在固定的資料夾，再把這個資料夾加進你帳號的環境變數 `Path`，Win+R、命令提示字元和 PowerShell 就都能直接執行它。不需要系統管理員權限。
+
+1. 建立 `%LOCALAPPDATA%\Programs\serial-hub` 資料夾（在檔案總管的網址列輸入這個路徑就能進去），把 `serial-hub.exe` 放進去。
+2. 按 Win+R，執行 `rundll32 sysdm.cpl,EditEnvironmentVariables`。
+   1. 在「使用者變數」選 `Path`，按「編輯」。
+   2. 按「新增」，輸入 `%LOCALAPPDATA%\Programs\serial-hub`。
+   3. 每個視窗都按「確定」關閉。
+3. 按 Win+R，輸入 `serial-hub` 後按 Enter。如果找不到程式，登出再登入一次。
+
+同一個設定檔只會跑一個 serial-hub，所以：
+
+- 程式已經縮在系統匣時，用 Win+R 執行 `serial-hub` 會叫回原本的視窗。
+- 執行 `serial-hub --open board-A` 會開啟 board-A。
+
+更新版本時，用新的 exe 覆蓋同一個資料夾裡的舊檔就好。設定檔在 `%APPDATA%\serial-hub`，不會受影響。
+
+如果只想讓 Win+R 找得到程式，不想改 `Path`，可以改成在 App Paths 登記（在 PowerShell 執行，只影響你的帳號）：
+
+```powershell
+New-Item "HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\serial-hub.exe" -Value "$env:LOCALAPPDATA\Programs\serial-hub\serial-hub.exe" -Force
+```
+
+這只是告訴 Win+R 程式在哪裡，不會讓它開機自動啟動。
+
 ### Log
 
 ```
