@@ -14,7 +14,7 @@ tracing.workspace = true
 serde_json.workspace = true
 parking_lot.workspace = true
 # glow (OpenGL) is smaller than wgpu and works better on old GPUs and in virtual machines
-eframe = { version = "0.37", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
   "glow",
   "accesskit",
   "clipboard",
@@ -24,7 +24,7 @@ eframe = { version = "0.37", default-features = false, features = [
   "wayland",
   "x11",
 ] }
-egui = "0.37"
+egui = "0.38"
 alacritty_terminal = "0.26"
 arboard = { version = "3", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png"] }
@@ -45,7 +45,7 @@ tray-icon = { version = "0.28", default-features = false }
 [target.'cfg(windows)'.dependencies]
 # AttachConsole: makes --headless and --list-ports output visible when the GUI-subsystem exe is
 # started from a command line
-windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+windows-sys = { version = "0.101", features = ["Win32_System_Console"] }
 
 [dev-dependencies]
 hub-core = { workspace = true, features = ["testkit"] }
